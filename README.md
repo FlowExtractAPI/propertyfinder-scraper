@@ -1,12 +1,16 @@
-# 🏠 PropertyFinder Scraper
+**[PropertyFinder Scraper](https://apify.com/dz_omar/propertyfinder-scraper?fpr=smcx63)** extracts **real estate listings from PropertyFinder** across the **UAE, Saudi Arabia, Bahrain, Egypt and Qatar**. Paste any PropertyFinder search URL and get **prices, locations, agent and broker contacts, amenities, images and full property specifications** as structured data.
 
-**Extract real estate property listings from PropertyFinder across UAE, Saudi Arabia, Bahrain, Egypt, and Qatar.**
+Perfect for **real estate agencies**, **property investors** and **market analysts** who need Gulf and Egyptian property data without copying listings by hand.
 
-Scrapes comprehensive property data from any PropertyFinder search URL  prices, locations, agent contacts, amenities, images, and detailed property specifications. Supports both English and Arabic pages, multiple countries in the same run, and optional full-detail enrichment per property.
+## What does PropertyFinder Scraper do?
 
----
+- **Any search URL, five countries** — propertyfinder.ae, .sa, .bh, .eg and .qa; mix countries, languages and filters in one run.
+- **English and Arabic pages** — both language versions of every site are supported.
+- **Agent and broker contacts** — names, emails, phone numbers and WhatsApp contact options.
+- **Optional full-detail enrichment** — reference codes, price per area, location hierarchy, floor plans, 360° views, regulatory (RERA) data and more.
+- **Crash-safe** — progress is saved and the run resumes where it stopped.
 
-## 🌍 Supported Countries
+### Which countries are supported?
 
 | Country | Domain | Languages |
 |---------|--------|-----------|
@@ -16,13 +20,43 @@ Scrapes comprehensive property data from any PropertyFinder search URL  prices, 
 | Egypt | propertyfinder.eg | English, Arabic |
 | Qatar | propertyfinder.qa | English, Arabic |
 
-Any search URL from any of these domains works. You can mix countries, languages, and search filters in a single run.
+### What data can you extract from PropertyFinder?
 
----
+| Category | Fields |
+|---|---|
+| Listing | `id`, `type`, `title`, `description`, `listed_date`, `details_url` |
+| Price | `price.value`, `price.currency`, `price.period` (detail mode adds `price_per_area`, `payment_method`) |
+| Location | `location.name`, `location.full_name`, `location.coordinates` (detail mode adds `location_tree`) |
+| Property | `bedrooms`, `bathrooms`, `size`, `furnished`, `amenities` |
+| Contacts | `agent` (name, email, super-agent flag), `broker` (name, email, phone), `contact_options` (email, phone, WhatsApp) |
+| Media | `images` (detail mode adds `community_images`, `tower_images`, `floor_plans`, `video_id`, `view_360`) |
 
-## 🚀 Quick Start
+### Why use PropertyFinder Scraper on Apify?
 
-### Basic  Listing Data Only
+Running it on Apify gives you **API access**, **scheduling**, **monitoring**, **integrations** (Make, Zapier, n8n, webhooks) and **proxy rotation** without managing infrastructure. 100 listings without detail pages take about 15–20 seconds.
+
+## How to scrape PropertyFinder
+
+1. Open [PropertyFinder Scraper](https://apify.com/dz_omar/propertyfinder-scraper?fpr=smcx63) in Apify Console.
+2. Run your search on any PropertyFinder site and copy the URL from the address bar.
+3. Paste it into **Start URLs** (add more URLs for other countries or searches).
+4. Set **Max results** (start small: `50`) and choose whether to **fetch property details**.
+5. Click **Start**, then download the results as JSON, CSV or Excel, or fetch them over the API.
+
+## How much does it cost to scrape PropertyFinder?
+
+You pay per property saved to the dataset:
+
+| Event | FREE | BRONZE | SILVER | GOLD |
+|---|---|---|---|---|
+| Property extracted | $0.006 | $0.004 | $0.0035 | $0.002 |
+
+- **1,000 properties** cost about **$6** on the FREE plan price and **$2** on GOLD.
+- Test with `maxResults: 10` first.
+
+## Input and output examples
+
+### Input
 
 ```json
 {
@@ -38,23 +72,14 @@ Any search URL from any of these domains works. You can mix countries, languages
 }
 ```
 
-### Full Details + Images
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `startUrls` | array | — | Any PropertyFinder search URL(s) from any supported country. Mix countries and languages freely. |
+| `maxResults` | integer | 50 | Max properties per URL. Set to `0` for unlimited. |
+| `fetchPropertyDetails` | boolean | `true` | Fetch the full detail page for each property. Richer data but slower. |
+| `proxyConfiguration` | object | No proxy | Apify proxy settings. Residential proxies recommended. |
 
-```json
-{
-  "startUrls": [
-    { "url": "https://www.propertyfinder.bh/en/search?c=1&fu=0&ob=mr" }
-  ],
-  "maxResults": 50,
-  "fetchPropertyDetails": true,
-  "proxyConfiguration": {
-    "useApifyProxy": true,
-    "apifyProxyGroups": ["RESIDENTIAL"]
-  }
-}
-```
-
-### Multi-Country
+### Multi-country input
 
 ```json
 {
@@ -70,26 +95,19 @@ Any search URL from any of these domains works. You can mix countries, languages
 }
 ```
 
----
+### Search URL parameters
 
-## 📋 Input Parameters
+| Parameter | Values | Description |
+|-----------|--------|-------------|
+| `c` | 1=buy, 2=rent, 3=commercial, 4=both | Property purpose |
+| `fu` | 0=any, 1=yes, 2=no | Furnished filter |
+| `rp` | y=yearly, m=monthly, w=weekly, d=daily | Rental period |
+| `ob` | mr=most recent, pa=price asc, pd=price desc | Sort order |
+| `l` | numeric ID | Location filter |
 
-| Parameter | Type | Default | Description |
-|-----------|------|---------|-------------|
-| `startUrls` | array |  | Any PropertyFinder search URL(s) from any supported country. Mix countries and languages freely. |
-| `maxResults` | integer | 50 | Max properties per URL. Set to `0` for unlimited. |
-| `fetchPropertyDetails` | boolean | `true` | Fetch the full detail page for each property. Richer data but slower. |
-| `proxyConfiguration` | object | No proxy | Apify proxy settings. Residential proxies recommended. |
+### Output (listing mode)
 
----
-
-## 📤 Output
-
-The output shape depends on whether `fetchPropertyDetails` is enabled.
-
-### Listing Mode (`fetchPropertyDetails: false`)
-
-Returns the core data available from the search results page:
+With `fetchPropertyDetails: false` each record holds the data from the search results page:
 
 ```json
 {
@@ -142,166 +160,97 @@ Returns the core data available from the search results page:
 }
 ```
 
-### Detail Mode (`fetchPropertyDetails: true`)
+### Output (detail mode)
 
-Returns everything above plus enriched data from the property detail page:
+With `fetchPropertyDetails: true` each record adds:
 
-**Additional fields:**
-- `listing_id`  Internal listing identifier
-- `reference`  Agent reference code (e.g., "AC-JFR-285-DEC26")
-- `price_per_area`  Price per sqm/sqft
-- `location_tree`  Full location hierarchy (region → area → sub-area)
-- `images`  Full set with index and classification labels
-- `community_images`, `tower_images`  Additional image sets
-- `amenities`  With code and name (e.g., `{"code": "SP", "name": "Shared Pool"}`)
-- `property_details`, `regulatory_details`  Structured property specs
-- `is_verified`, `is_featured`, `is_premium`, `is_exclusive`, `is_direct_from_developer`, `is_new_construction`  Status flags
-- `completion_status`, `listing_level`, `offering_type`
-- `last_refreshed_at`  When the listing was last updated
-- `share_url`  Full public URL to the property page
-- `payment_method`  Accepted payment methods
-- `video_id`, `view_360`, `floor_plans`  Media assets
-- `rera`  Regulatory authority data
-- **Agent enriched**: `total_properties`, `languages`, `position`, `rating_breakdown`, `avg_whatsapp_response_time`
-- **Broker enriched**: `logo`, `address`, `slug`, `total_properties`, `license_number`, `total_agents`
+- `listing_id`, `reference` (agent reference code), `price_per_area`, `location_tree`
+- `images` with index and classification labels, `community_images`, `tower_images`
+- `amenities` with code and name (e.g. `{"code": "SP", "name": "Shared Pool"}`)
+- `property_details`, `regulatory_details`, `rera`
+- Status flags: `is_verified`, `is_featured`, `is_premium`, `is_exclusive`, `is_direct_from_developer`, `is_new_construction`
+- `completion_status`, `listing_level`, `offering_type`, `last_refreshed_at`, `share_url`, `payment_method`
+- Media: `video_id`, `view_360`, `floor_plans`
+- **Agent:** `total_properties`, `languages`, `position`, `rating_breakdown`, `avg_whatsapp_response_time`
+- **Broker:** `logo`, `address`, `slug`, `total_properties`, `license_number`, `total_agents`
 
-```
-
-
-## 📊 Dataset Views
-
-The scraper includes five pre-configured views in the Apify dataset UI:
+### Dataset views
 
 | View | Purpose |
 |------|---------|
-| **Overview** | Quick summary  ID, type, title, price, location, beds, baths, size |
+| **Overview** | ID, type, title, price, location, beds, baths, size |
 | **Detailed** | Full property data with description, amenities, status flags, dates |
 | **Contacts** | Agent and broker details with all contact options |
-| **Pricing** | Price data for market analysis  price, price/sqm, payment methods |
-| **Locations** | Geographic data with coordinates and location hierarchy |
+| **Pricing** | Price, price per sqm and payment methods |
+| **Locations** | Coordinates and location hierarchy |
+
+## Other Actors you might need
+
+<!-- RECOMMENDED:START (generated by apify-actor-forge/tools/recommend.py; edits inside are overwritten) -->
+
+| Actor | What it adds |
+|---|---|
+| **[Idealista Scraper API](https://apify.com/dz_omar/idealista-scraper-api?fpr=smcx63)** | Any Search URL, No Result Cap & France |
+| **[realestate.com.au Scraper](https://apify.com/dz_omar/realestate-com-au-scraper?fpr=smcx63)** | Buy, rent & sold listings from any search URL with agent contacts, inspections & photos |
+| **[Domain.com.au Scraper](https://apify.com/dz_omar/domain-scraper?fpr=smcx63)** | Australian listings with agent contacts, nearby schools, market insights & floor plans |
+| **[realestate.com.au Agents Scraper](https://apify.com/dz_omar/realestate-com-au-agents-scraper?fpr=smcx63)** | Agents & agencies by suburb or postcode: emails, phones, listing counts & median sold price |
+| **[Realtor.com Scraper](https://apify.com/dz_omar/realtor-scraper?fpr=smcx63)** | Sold, Rentals & Risk Data |
+
+<!-- RECOMMENDED:END -->
+
+## Frequently asked questions
+
+### Is it legal to scrape PropertyFinder?
+
+The Actor collects publicly visible listing data. You are responsible for complying with PropertyFinder's terms and with data-protection laws (such as GDPR) when you store or use contact details. This is not legal advice.
+
+### Do I need a PropertyFinder account?
+
+No. Paste a public search URL — no login and no cookies.
+
+### How fast is it?
+
+- Listing mode: about 2–3 seconds per page of 25 properties; 100 properties in about 15–20 seconds.
+- Detail mode: 5 detail pages fetched in parallel; 100 properties in about 1–2 minutes.
+
+### What happens if a run is interrupted?
+
+Progress is saved about every 60 seconds. After a restart or migration the run resumes where it stopped: finished URLs and already-scraped pages are skipped.
+
+### How are errors handled?
+
+Failed requests are retried 3 times with exponential back-off. After 3 consecutive errors on one page the run moves to the next page, and a URL that fails entirely does not stop the other URLs.
+
+### Which proxy should I use?
+
+Residential proxies give the most stable results. The Actor uses up to 1024 MB of memory.
+
+### Is the data always current?
+
+Data is extracted as-is from PropertyFinder. Verify prices and availability with the agent before acting on them.
+
+### Can I use PropertyFinder Scraper in Make, Zapier, n8n or my own code?
+
+Yes — connect it through Apify's integrations, or call it with the Apify API and client libraries.
+
+## Support
+
+- 🌐 **Website:** [flowextractapi.com](https://flowextractapi.com)
+- 📧 **Email:** [support@flowextractapi.com](mailto:support@flowextractapi.com)
+- 💬 **GitHub:** [FlowExtractAPI](https://github.com/FlowExtractAPI)
+- 💼 **LinkedIn:** [flowextract-api](https://www.linkedin.com/in/flowextract-api/)
+- 🐦 **X (Twitter):** [@FlowExtractAPI](https://x.com/FlowExtractAPI)
+- 📱 **Facebook:** [flowextractapi](https://www.facebook.com/flowextractapi)
+- 🎵 **TikTok:** [@flowextractapi](https://www.tiktok.com/@flowextractapi)
+
+## Legal & compliance
+
+- **Public data only** — listing data visible to any visitor, no login, no cookies.
+- **Rate limiting** — modest request rates with back-off.
+- **Data protection** — no storage of personal information beyond your own dataset.
+- **Commercial use** — suitable for business intelligence and research.
+- No affiliation with or endorsement by PropertyFinder is implied.
 
 ---
 
-## ⚡ Performance & Reliability
-
-### Speed
-
-- **Listing mode**  ~2–3 seconds per page (25 properties)
-- **Detail mode**  5 concurrent detail fetches per batch
-- **100 properties (listing only)**  ~15–20 seconds
-- **100 properties (with details)**  ~1–2 minutes
-
-### Crash Recovery
-
-The scraper uses Apify's state persistence to survive crashes, migrations, and timeouts. If a run is interrupted:
-
-- Progress is saved automatically every ~60 seconds
-- On restart or resurrection, scraping resumes from where it stopped
-- Already-completed URLs are skipped
-- Already-scraped pages within a URL are not re-processed
-
-### Error Handling
-
-- Exponential backoff with 3 retries on failed requests
-- Continues to the next page after 3 consecutive errors on a single page
-- Continues to the next URL if a URL fails entirely
-- State is preserved on failure for manual resume
-
-### Resource Usage
-
-- **Memory**: 1024 MB max
-- **Proxy**: Residential proxies recommended for stability.
-
----
-
-## 📚 URL Parameters Reference
-
-These are the common PropertyFinder search URL parameters:
-
-| Parameter | Values | Description |
-|-----------|--------|-------------|
-| `c` | 1=buy, 2=rent, 3=commercial, 4=both | Property purpose |
-| `fu` | 0=any, 1=yes, 2=no | Furnished filter |
-| `rp` | y=yearly, m=monthly, w=weekly, d=daily | Rental period |
-| `ob` | mr=most recent, pa=price asc, pd=price desc | Sort order |
-| `l` | numeric ID | Location filter |
-
-### Sample URLs
-
-```
-UAE:          https://www.propertyfinder.ae/en/search?c=2&fu=0&rp=y&ob=mr
-Saudi Arabia: https://www.propertyfinder.sa/en/search?c=4&fu=0&rp=y&ob=mr
-Bahrain:      https://www.propertyfinder.bh/en/search?c=1&fu=0&ob=mr
-Egypt:        https://www.propertyfinder.eg/ar/search?c=3&fu=0&ob=mr
-Qatar:        https://www.propertyfinder.qa/en/search?c=2&fu=0&rp=m&ob=mr
-```
-
----
-
-## ⚠️ Important Notes
-
-- Data is extracted as-is from PropertyFinder. Prices and availability should be verified with agents.
-- Built-in delays and rotating browser fingerprints minimize detection risk.
-- PropertyFinder may update their website structure. If the scraper stops working, check for updates.
-- Users must comply with PropertyFinder's Terms of Service and applicable data protection laws.
-
-**The actor creator is not responsible for how users utilize the extracted data.**
-
----
-
-## 💬 Support & Contact
-
-- 🌐 **Website**: [flowextractapi.com](https://flowextractapi.com)
-- 📧 **Email**: [flowextractapi@outlook.com](mailto:flowextractapi@outlook.com)
-- 🙋 **Apify Profile**: [FlowExtract API](https://apify.com/dz_omar?fpr=smcx63)
-- 💬 **GitHub**: [FlowExtractAPI](https://github.com/FlowExtractAPI)
-- 💼 **LinkedIn**: [flowextract-api](https://www.linkedin.com/in/flowextract-api/)
-- 🐦 **Twitter**: [@FlowExtractAPI](https://x.com/FlowExtractAPI)
-- 📱 **Facebook**: [flowextractapi](https://www.facebook.com/flowextractapi)
-
-## 🌟 Related Actors by FlowExtract API
-
-### 🎬 Video & Media Tools
-
-**[YouTube Transcript & Metadata Extractor](https://apify.com/dz_omar/youtube-transcript-metadata?fpr=smcx63)**
-Extract complete video transcripts with timestamps and comprehensive metadata. Perfect for content analysis, SEO, and subtitle generation.
-
-**[YouTube Full Channel, Playlists, Shorts, Live](https://apify.com/dz_omar/Youtube-Scraper-Pro?fpr=smcx63)**
-Extract complete playlist information with all video details from any YouTube playlist. Fast, reliable, and built for scale.
-
-**[Zoom Scraper | 🎥 Downloader & 📄 Transcript](https://apify.com/dz_omar/zoom-scraper?fpr=smcx63)**
-Extract Zoom meeting recordings, transcripts, and metadata. Ideal for meeting analysis and documentation.
-
-**[Loom Scraper | 🎥 Downloader & 📄 Transcript](https://apify.com/dz_omar/loom-video-scraper?fpr=smcx63)**
-Download Loom videos and extract transcripts. Perfect for training content and video documentation.
-
-### 🏠 Real Estate Data
-
-**[Idealista Scraper API](https://apify.com/dz_omar/idealista-scraper-api?fpr=smcx63)**
-Advanced Idealista property data extraction with API access. Get listings, prices, and detailed property information.
-
-**[Idealista Scraper](https://apify.com/dz_omar/idealista-scraper?fpr=smcx63)**
-Extract Spanish real estate listings from Idealista. Perfect for market analysis and property research.
-
-**[AI Contact Intelligence Extractor](https://apify.com/dz_omar/ai-contact-intelligence?fpr=smcx63)**
-Extract emails, phones, contacts & custom data using AI. Free regex extraction or paid AI-powered dynamic extraction.
-
-### 🛠️ Developer & Security Tools
-
-**[Screenshot](https://apify.com/dz_omar/screenshot?fpr=smcx63)**
-Fast, reliable webpage screenshots with customizable options. Essential for monitoring and documentation.
-
-**[Ultimate Screenshot](https://apify.com/dz_omar/ultimate-screenshot?fpr=smcx63)**
-Advanced screenshot tool with full-page capture, custom viewports, and quality controls.
-
-**[Network Security Scanner](https://apify.com/dz_omar/network-security-scanner?fpr=smcx63)**
-Scan websites for security vulnerabilities and get comprehensive security reports.
-
-### 📱 Social Media Tools
-
-**[Facebook Ads Scraper Pro](https://apify.com/dz_omar/facebook-ads-scraper-pro?fpr=smcx63)**
-Extract Facebook ads data for competitor analysis and market research. Track ad campaigns and strategies.
-
----
-
-**Ready to extract PropertyFinder data?** [Start using PropertyFinder Scraper now!](https://apify.com/dz_omar/propertyfinder-scraper?fpr=smcx63)
+*PropertyFinder Scraper — by FlowExtract API. Turn any website into structured data.*
