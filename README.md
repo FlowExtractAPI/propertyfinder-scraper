@@ -64,11 +64,7 @@ You pay per property saved to the dataset:
     { "url": "https://www.propertyfinder.ae/en/search?c=2&fu=0&rp=y&ob=mr" }
   ],
   "maxResults": 50,
-  "fetchPropertyDetails": false,
-  "proxyConfiguration": {
-    "useApifyProxy": true,
-    "apifyProxyGroups": ["RESIDENTIAL"]
-  }
+  "fetchPropertyDetails": false
 }
 ```
 
@@ -77,7 +73,7 @@ You pay per property saved to the dataset:
 | `startUrls` | array | — | Any PropertyFinder search URL(s) from any supported country. Mix countries and languages freely. |
 | `maxResults` | integer | 50 | Max properties per URL. Set to `0` for unlimited. |
 | `fetchPropertyDetails` | boolean | `true` | Fetch the full detail page for each property. Richer data but slower. |
-| `proxyConfiguration` | object | No proxy | Apify proxy settings. Residential proxies recommended. |
+| `proxyConfiguration` | object | — | Not used. The Actor always connects through its own dedicated proxies; a value here is ignored. |
 
 ### Multi-country input
 
@@ -221,9 +217,9 @@ Progress is saved about every 60 seconds. After a restart or migration the run r
 
 Failed requests are retried 3 times with exponential back-off. After 3 consecutive errors on one page the run moves to the next page, and a URL that fails entirely does not stop the other URLs.
 
-### Which proxy should I use?
+### Do I need to choose a proxy?
 
-Residential proxies give the most stable results. The Actor uses up to 1024 MB of memory.
+No. The Actor always connects through its own dedicated proxies and switches to the next one when PropertyFinder blocks a connection. A proxy setting in the input is ignored. If every proxy is refused, the run ends with a clear message and nothing is charged. The Actor uses up to 1024 MB of memory.
 
 ### Is the data always current?
 
